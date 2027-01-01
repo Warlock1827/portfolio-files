@@ -1,0 +1,23 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the sites and collect the media
+        run: |
+          mkdir -p _site/media
+          for pack in pack-*.zip; do unzip -q -o "$pack" -d _site; done
+          cp *.mp4 _site/media/
+      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/deploy-pages@v4
